@@ -133,3 +133,9 @@ it is a feature rather than a schema change.
 
 Other deferred decisions, and the reasoning behind the format, are in `notes/`,
 kept out of git on purpose.
+
+## Licence
+
+[MIT](LICENSE). The bundled example pattern is a published Bernat pattern,
+linked to its source and included as a worked example of the file format; the
+MIT licence covers this software, not the pattern designs you load into it.
