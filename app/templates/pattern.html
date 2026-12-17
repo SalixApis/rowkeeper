@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ pattern.name }} — {{ s.APP_NAME }}{% endblock %}
+
+{% block content %}
+<h1 class="pattern-title">
+  {{ pattern.name }}
+  {% if size %}<span class="size-badge">{{ s.SIZE_LABEL.format(size=size) }}</span>{% endif %}
+</h1>
+
+{# The toggle lives outside #tracker so htmx swaps don't disarm it mid-frog.
+   CSS alone reveals the back button — no JavaScript involved. #}
+<input type="checkbox" id="frog" class="frog-toggle">
+
+<div id="tracker">
+  {% include "_tracker.html" %}
+</div>
+
+<label for="frog" class="frog-label">
+  <span class="frog-name">{{ s.FROG_MODE }}</span>
+  <span class="frog-hint">{{ s.FROG_HINT }}</span>
+</label>
+
+<details class="details">
+  <summary>Pattern details</summary>
+  {% if pattern.notes %}
+    <ul class="notes">
+      {% for note in pattern.notes %}<li>{{ note }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  <dl>
+    {% if pattern.measurements %}<dt>Measurements</dt><dd>{{ pattern.measurements }}</dd>{% endif %}
+    {% if pattern.gauge %}<dt>Gauge</dt><dd>{{ pattern.gauge }}</dd>{% endif %}
+    {% if pattern.materials %}
+      <dt>Materials</dt>
+      <dd><ul>{% for m in pattern.materials %}<li>{{ m }}</li>{% endfor %}</ul></dd>
+    {% endif %}
+    {% if pattern.source %}
+      <dt>Source</dt><dd><a href="{{ pattern.source }}" rel="noreferrer">Original pattern</a></dd>
+    {% endif %}
+  </dl>
+
+  <form method="post" action="/p/{{ pattern.id }}/reset" class="reset">
+    <button type="submit">Start over from row 1</button>
+  </form>
+
+  {% if pattern.has_sizes %}
+    <p class="reset"><a href="/p/{{ pattern.id }}/size">{{ s.CHANGE_SIZE }}</a></p>
+  {% endif %}
+</details>
+{% endblock %}

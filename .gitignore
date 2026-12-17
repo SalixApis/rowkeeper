@@ -1,0 +1,20 @@
+# Private working notes — brainstorming, options, half-decisions.
+# Public repo: only finished docs live in docs/.
+/notes/
+
+# Per-machine agent config. AGENTS.md is the shared, committed instructions.
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Local environment
+/.local/
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store

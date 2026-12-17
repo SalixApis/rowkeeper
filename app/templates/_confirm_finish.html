@@ -1,0 +1,46 @@
+{# Shown instead of the tracker when leaving an open-ended repeat. The point
+   is to make the knitter check the work against the pattern's own condition
+   before the app moves on, because nothing here can measure anything. #}
+<section class="confirm">
+  <h2 class="confirm-heading">{{ s.CONFIRM_FINISH_HEADING }}</h2>
+
+  <p class="confirm-check">{{ s.CONFIRM_FINISH_CHECK }}</p>
+  <p class="confirm-until">{{ s.CONFIRM_FINISH_UNTIL.format(until=repeat.until) }}</p>
+  <p class="confirm-rows">
+    {{ s.CONFIRM_FINISH_ROWS.format(n=repetition, row=row) }}
+  </p>
+
+  {% if next_row %}
+    <p class="confirm-next-label">{{ s.CONFIRM_NEXT_IS }}</p>
+    <p class="instruction">{{ next_row.text }}</p>
+    {% if next_row.stitches is not none %}
+      <p class="stitches">{{ s.STITCH_COUNT.format(count=next_row.stitches) }}</p>
+    {% endif %}
+  {% elif following_section %}
+    <p class="confirm-next-label">
+      {{ s.CONFIRM_NEXT_SECTION.format(name=section.name, next=following_section.name) }}
+    </p>
+  {% else %}
+    <p class="confirm-next-label">
+      {{ s.CONFIRM_FINISHES_PATTERN.format(name=section.name) }}
+    </p>
+  {% endif %}
+
+  <form hx-post="/p/{{ pattern.id }}/advance"
+        hx-target="#tracker"
+        hx-swap="innerHTML"
+        method="post"
+        action="/p/{{ pattern.id }}/advance">
+    <input type="hidden" name="direction" value="leave">
+    <button type="submit" class="row-complete">{{ s.CONFIRM_YES }}</button>
+  </form>
+
+  <form hx-get="/p/{{ pattern.id }}/tracker"
+        hx-target="#tracker"
+        hx-swap="innerHTML"
+        method="get"
+        action="/p/{{ pattern.id }}"
+        class="finish-repeat-form">
+    <button type="submit" class="finish-repeat">{{ s.CONFIRM_NO }}</button>
+  </form>
+</section>

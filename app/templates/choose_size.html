@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ pattern.name }} — {{ s.APP_NAME }}{% endblock %}
+
+{% block content %}
+<h1 class="pattern-title">{{ pattern.name }}</h1>
+<h2 class="choose-size">{{ s.CHOOSE_SIZE }}</h2>
+<p class="help">{{ s.CHOOSE_SIZE_HELP }}</p>
+
+{% if pattern.measurements %}
+  <p class="help">{{ pattern.measurements }}</p>
+{% endif %}
+
+<form method="post" action="/p/{{ pattern.id }}/size" class="sizes">
+  {% for size in pattern.sizes %}
+    <button type="submit" name="size" value="{{ size }}"
+            class="size-choice {% if size == current %}chosen{% endif %}">
+      {{ size }}
+    </button>
+  {% endfor %}
+</form>
+
+{% if current %}
+  <p class="help warn-text">{{ s.CHANGE_SIZE_WARNING }}</p>
+{% endif %}
+{% endblock %}

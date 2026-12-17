@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ s.ADD_PATTERN }} — {{ s.APP_NAME }}{% endblock %}
+
+{% block content %}
+<h1>{{ s.ADD_PATTERN }}</h1>
+<p class="help">{{ s.ADD_PATTERN_HELP }}</p>
+<p class="help">{{ s.SPEC_NOTE.format(version=spec_version) }}</p>
+
+{% if error %}
+  <div class="error" role="alert">
+    <strong>{{ s.SAVE_FAILED }}</strong>
+    <span>{{ error }}</span>
+  </div>
+{% endif %}
+
+<form method="post" action="/patterns/new" enctype="multipart/form-data" class="pattern-form">
+  <label for="text">{{ s.PASTE_LABEL }}</label>
+  {# The placeholder is a valid pattern in its own right, spec line included,
+     so nobody copies a shape that will be refused. #}
+  <textarea id="text" name="text" rows="16" spellcheck="false"
+            placeholder="spec: {{ spec_version }}&#10;id: my-scarf&#10;name: My Scarf&#10;sections:&#10;  - id: main&#10;    rows:&#10;      - &quot;Cast on 40 sts.&quot;&#10;      - &quot;K2. *P2. K2. Rep from * to end.&quot;">{{ text or "" }}</textarea>
+
+  <label for="file" class="file-label">{{ s.FILE_LABEL }}</label>
+  <input id="file" type="file" name="file" accept=".yaml,.yml,text/yaml">
+
+  <label class="checkbox">
+    <input type="checkbox" name="replace" value="true">
+    <span>
+      {{ s.REPLACE_LABEL }}
+      <small>{{ s.REPLACE_WARNING }}</small>
+    </span>
+  </label>
+
+  <button type="submit" class="row-complete">{{ s.SAVE_PATTERN }}</button>
+</form>
+
+<details class="details example">
+  <summary>{{ s.EXAMPLE_SUMMARY }}</summary>
+  <p class="help">{{ s.EXAMPLE_HELP }}</p>
+  <pre><code>spec: {{ spec_version }}
+id: ribbed-hat
+name: Ribbed Hat
+designer: Someone
+gauge: 18 sts and 24 rows = 4" [10 cm] in stocking st
+
+materials:
+  - 2 balls of worsted weight yarn
+  - Size U.S. 8 (5 mm) circular needle
+
+notes:
+  - Join in the round, being careful not to twist.
+
+sections:
+  - id: brim
+    name: Brim
+    rows:
+      - text: "Cast on 80 sts."
+        stitches: 80
+      - repeat:
+          until: 'the brim measures 2" [5 cm]'
+          rows:
+            - "*K2. P2. Rep from * around."
+  - id: body
+    name: Body
+    rows:
+      - repeat:
+          until: 'the hat measures 6" [15 cm] from the cast-on edge'
+          rows:
+            - "Knit every st."
+      - text: "*K8. K2tog. Rep from * around."
+        stitches: 72
+    finish: Break yarn and thread through remaining sts.</code></pre>
+
+  <ul class="example-notes">
+    <li>{{ s.EXAMPLE_NOTE_REPEAT }}</li>
+    <li>{{ s.EXAMPLE_NOTE_STITCHES }}</li>
+    <li>{{ s.EXAMPLE_NOTE_SECTIONS }}</li>
+  </ul>
+</details>
+{% endblock %}

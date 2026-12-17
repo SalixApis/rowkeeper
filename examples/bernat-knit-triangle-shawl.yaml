@@ -1,0 +1,45 @@
+spec: 1
+id: bernat-knit-triangle-shawl
+name: Knit Triangle Shawl
+designer: Bernat
+source: https://www.yarnspirations.com/collections/patterns/products/bernat-knit-triangle-shawl
+skill_level: Easy
+measurements: Approx 16" [40.5 cm] deep x 70" [178 cm] long
+gauge: 13 sts and 26 rows = 4" [10 cm] in garter st
+
+materials:
+  - Bernat Pop! (5 oz/140 g; 280 yds/256 m) — Paisley Pop (84009), 2 balls
+  - Size U.S. 8 (5 mm) circular knitting needle, 36" [90 cm] long, or the size
+    needed to obtain gauge
+  - Stitch marker
+
+notes:
+  - Cast on 2 sts before row 1.
+  - From row 11 on, keep the marker in position before the last 6 sts.
+
+sections:
+  - id: shawl
+    name: Shawl
+    # Rows as written on the pattern, with "4th and alt rows" expanded so every
+    # row number has its own instruction.
+    rows:
+      - "Kfb. K1."
+      - "K2. Kfb."
+      - "Kfb. K2tog. K1."
+      - "Knit to last st. Kfb."
+      - "Kfb. K2tog. K2."
+      - "Knit to last st. Kfb."
+      - "Kfb. K2tog. K3."
+      - "Knit to last st. Kfb."
+      - "Kfb. K2tog. K4."
+      - "Knit to last st. Kfb."
+      - "Kfb. Knit to last 6 sts. Place marker. K2tog. K4."
+      - "Knit to last st. Kfb."
+      - "Kfb. Knit to last 6 sts. Slip marker. K2tog. K4."
+    # After the rows above, cycle these two forever. There is no row count —
+    # you stop when the knitting is long enough, not at a number.
+    repeat:
+      from_row: 12
+      to_row: 13
+      until: 'work across the longer side edge measures 70" [178 cm]'
+    finish: Cast off.

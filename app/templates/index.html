@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ s.PATTERN_LIST_HEADING }}</h1>
+
+<ul class="patterns">
+  {% for pattern in patterns %}
+    {% set p = progress.get(pattern.id) %}
+    <li>
+      <a href="/p/{{ pattern.id }}">
+        <span class="pattern-name">{{ pattern.name }}</span>
+        <span class="pattern-state">
+          {%- if p -%}
+            {{ s.IN_PROGRESS.format(row=p.row) }}{% if p.size %} · {{ p.size }}{% endif %}
+          {%- else -%}
+            {{ s.NOT_STARTED }}
+          {%- endif -%}
+        </span>
+      </a>
+    </li>
+  {% else %}
+    <li class="empty">No patterns yet.</li>
+  {% endfor %}
+</ul>
+
+<a class="add-pattern" href="/patterns/new">{{ s.ADD_PATTERN }}</a>
+{% endblock %}

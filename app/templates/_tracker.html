@@ -1,0 +1,76 @@
+{# The only screen that matters: what row am I on, and what does it say. #}
+{% if pattern.has_many_sections %}
+  <p class="section-name">{{ section.name }}</p>
+{% endif %}
+
+{% if instruction %}
+  <p class="row-number">{{ s.CURRENT_ROW.format(row=row) }}</p>
+  <p class="instruction">{{ instruction }}</p>
+
+  {% if stitches is not none %}
+    {# The designer's checkpoint, not something to do — count and compare. #}
+    <p class="stitches">
+      {%- if stitches == 1 -%}
+        {{ s.STITCH_COUNT_ONE }}
+      {%- else -%}
+        {{ s.STITCH_COUNT.format(count=stitches) }}
+      {%- endif -%}
+    </p>
+  {% endif %}
+
+  {% if repeat %}
+    <p class="until">
+      {{ s.REPEAT_UNTIL.format(until=repeat.until) }}
+      <span class="repetition">{{ s.REPEAT_ROUND.format(n=repetition) }}</span>
+    </p>
+  {% endif %}
+
+  <form hx-post="/p/{{ pattern.id }}/advance"
+        hx-target="#tracker"
+        hx-swap="innerHTML"
+        method="post"
+        action="/p/{{ pattern.id }}/advance">
+    <input type="hidden" name="direction" value="next">
+    <button type="submit" class="row-complete">{{ s.ROW_COMPLETE }}</button>
+  </form>
+
+  {% if repeat %}
+    {# Only the knitter can tell when a measurement has been reached, so this
+       is the one way out of an open-ended repeat. Deliberately smaller than
+       Row complete, and it asks before acting. #}
+    <form hx-post="/p/{{ pattern.id }}/finish-repeat"
+          hx-target="#tracker"
+          hx-swap="innerHTML"
+          method="post"
+          action="/p/{{ pattern.id }}/finish-repeat"
+          class="finish-repeat-form">
+      <button type="submit" class="finish-repeat">{{ s.FINISH_REPEAT }}</button>
+    </form>
+  {% endif %}
+{% else %}
+  <p class="row-number">{{ s.FINISHED }}</p>
+  {% if section.finish %}<p class="instruction">{{ section.finish }}</p>{% endif %}
+{% endif %}
+
+<form hx-post="/p/{{ pattern.id }}/advance"
+      hx-target="#tracker"
+      hx-swap="innerHTML"
+      method="post"
+      action="/p/{{ pattern.id }}/advance"
+      class="back-form">
+  <input type="hidden" name="direction" value="back">
+  <button type="submit" class="back" {% if not can_go_back %}disabled{% endif %}>
+    {%- if can_go_back -%}{{ s.GO_BACK.format(row=row - 1) }}{%- else -%}{{ s.AT_START }}{%- endif -%}
+  </button>
+</form>
+
+{% if upcoming %}
+  <section class="upcoming">
+    <h2>{{ s.COMING_UP }}</h2>
+    <ol>
+      {% for n, text in upcoming %}
+        <li><span class="n">{{ s.CURRENT_ROW.format(row=n) }}</span> {{ text }}</li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endif %}

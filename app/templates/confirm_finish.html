@@ -1,0 +1,14 @@
+{# Whole-page version of the confirm step, for browsers without htmx. #}
+{% extends "base.html" %}
+{% block title %}{{ pattern.name }} — {{ s.APP_NAME }}{% endblock %}
+
+{% block content %}
+<h1 class="pattern-title">
+  {{ pattern.name }}
+  {% if size %}<span class="size-badge">{{ s.SIZE_LABEL.format(size=size) }}</span>{% endif %}
+</h1>
+
+<div id="tracker">
+  {% include "_confirm_finish.html" %}
+</div>
+{% endblock %}
