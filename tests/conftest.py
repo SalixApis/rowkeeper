@@ -68,6 +68,17 @@ class FakeAccess:
         )
 
 
+@pytest.fixture(autouse=True)
+def _sandbox_pattern_dir(tmp_path, monkeypatch):
+    """Keep every test off the real /data volume.
+
+    The default pattern dir is absolute, and lifespan seeds it on startup, so a
+    test that builds an app without setting this writes outside tmp_path (or
+    fails outright on a runner where /data is not writable).
+    """
+    monkeypatch.setenv("ROWKEEPER_PATTERN_DIR", str(tmp_path / "patterns"))
+
+
 @pytest.fixture()
 def access(monkeypatch):
     from app import auth
