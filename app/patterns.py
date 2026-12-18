@@ -76,6 +76,10 @@ class SizedSection:
     def repeat_at(self, cursor: Cursor) -> RepeatBlock | None:
         return self.walk.repeat_at(cursor)
 
+    def outline(self) -> list:
+        """The section written out in full, for reading."""
+        return self.walk.outline()
+
     def next_step_after(self, cursor: Cursor) -> Row | None:
         """The first row of whatever follows this step. Shown when confirming
         that an open-ended repeat is finished, so the knitter can check it is

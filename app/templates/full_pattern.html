@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ pattern.name }} — {{ s.APP_NAME }}{% endblock %}
+
+{# The whole pattern, written out. Reading only: nothing here advances a row,
+   because losing your place to a mis-tap on a long page would be worse than
+   not having the page at all. #}
+{% block content %}
+<h1 class="pattern-title">
+  {{ pattern.name }}
+  {% if size %}<span class="size-badge">{{ s.SIZE_LABEL.format(size=size) }}</span>{% endif %}
+</h1>
+<p class="help">{{ s.FULL_PATTERN_HELP }}</p>
+
+<p class="full-back"><a href="/p/{{ pattern.id }}">{{ s.FULL_PATTERN_BACK }}</a></p>
+
+{% macro row_line(entry, section_index, fallback) -%}
+  {%- set here = section_index == here_section
+                 and entry.step == here_step
+                 and entry.row_in_step == here_row_in_step -%}
+  <li class="full-row{% if here %} is-here{% endif %}">
+    <span class="n">
+      {%- if entry.number -%}{{ s.CURRENT_ROW.format(row=entry.number) }}
+      {%- else -%}{{ fallback }}{%- endif -%}
+    </span>
+    <span class="full-text">{{ entry.row.text }}</span>
+    {% if entry.row.stitches is not none %}
+      <span class="full-stitches">
+        {%- if entry.row.stitches == 1 -%}
+          {{ s.STITCH_COUNT_ONE }}
+        {%- else -%}
+          {{ s.STITCH_COUNT.format(count=entry.row.stitches) }}
+        {%- endif -%}
+      </span>
+    {% endif %}
+    {% if here %}<span class="full-here">{{ s.FULL_PATTERN_HERE }}</span>{% endif %}
+  </li>
+{%- endmacro %}
+
+{% for section, index in sections %}
+  {% set outline = section.outline() %}
+  <section class="full-section">
+    {% if pattern.has_many_sections %}
+      <h2 class="full-section-name">{{ section.name }}</h2>
+    {% endif %}
+
+    {% for entry in outline %}
+      {% if entry.rows is defined %}
+        {# A repeat block: its rows have no absolute numbers, so they're
+           numbered within the block and the condition is stated once. #}
+        <div class="full-repeat">
+          <p class="full-repeat-until">
+            {%- if entry.rows | length == 1 -%}
+              {{ s.FULL_REPEAT_HEADING_ONE.format(until=entry.until) }}
+            {%- else -%}
+              {{ s.FULL_REPEAT_HEADING.format(n=entry.rows | length, until=entry.until) }}
+            {%- endif -%}
+          </p>
+          <ol class="full-rows">
+            {% for row_entry in entry.rows %}
+              {{ row_line(row_entry, index, loop.index) }}
+            {% endfor %}
+          </ol>
+        </div>
+      {% else %}
+        <ol class="full-rows">{{ row_line(entry, index, "—") }}</ol>
+      {% endif %}
+    {% endfor %}
+
+    {% if section.finish %}
+      <p class="full-finish">{{ s.FULL_FINISH.format(finish=section.finish) }}</p>
+    {% endif %}
+  </section>
+{% endfor %}
+
+{% if has_repeats %}
+  <p class="help full-note">{{ s.FULL_AFTER_REPEAT }}</p>
+{% endif %}
+
+<p class="full-back"><a href="/p/{{ pattern.id }}">{{ s.FULL_PATTERN_BACK }}</a></p>
+{% endblock %}

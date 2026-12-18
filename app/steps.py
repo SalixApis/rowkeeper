@@ -44,6 +44,35 @@ Step = Row | RepeatBlock
 
 
 @dataclass(frozen=True)
+class OutlineRow:
+    """One row in the written-out pattern.
+
+    `number` is the absolute row number, or None once a repeat block earlier in
+    the section has made absolute numbering unknowable — there is no honest
+    number for "the row after you stop repeating", because nobody knows how
+    many times that will be.
+    """
+
+    row: Row
+    number: int | None
+    step: int
+    row_in_step: int
+
+
+@dataclass(frozen=True)
+class OutlineRepeat:
+    """A repeat block in the written-out pattern, with its rows in order."""
+
+    until: str
+    rows: list[OutlineRow]
+    step: int
+
+
+#: One entry of a written-out section.
+OutlineEntry = OutlineRow | OutlineRepeat
+
+
+@dataclass(frozen=True)
 class Cursor:
     """Where someone is: which step, how far into it, and which time around."""
 
@@ -150,6 +179,39 @@ class Walk:
         return cursor
 
     # ------------------------------------------------------------- previews
+
+    def outline(self) -> list[OutlineEntry]:
+        """The whole section written out, for reading rather than tracking.
+
+        Rows are numbered until the first repeat block. After that they are
+        not: a repeat ends when the knitting is long enough, so the row after
+        it has no number anyone can know in advance. Saying so is better than
+        printing a number that will be wrong.
+        """
+        out: list[OutlineEntry] = []
+        number: int | None = 1
+
+        for index, step in enumerate(self.steps):
+            if isinstance(step, RepeatBlock):
+                out.append(
+                    OutlineRepeat(
+                        until=step.until,
+                        rows=[
+                            OutlineRow(row=row, number=None, step=index, row_in_step=position)
+                            for position, row in enumerate(step.rows)
+                        ],
+                        step=index,
+                    )
+                )
+                # Past here nothing has a knowable row number.
+                number = None
+                continue
+
+            out.append(OutlineRow(row=step, number=number, step=index, row_in_step=0))
+            if number is not None:
+                number += 1
+
+        return out
 
     def upcoming(self, cursor: Cursor, row_number: int, count: int = 2) -> list[tuple[int, str]]:
         """The next few rows, assuming any repeat keeps going."""

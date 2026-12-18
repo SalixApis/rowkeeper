@@ -325,6 +325,48 @@ def tracker(request: Request, pattern_id: str):
     return _tracker_response(request, pattern, progress, size, cursor)
 
 
+@app.get("/p/{pattern_id}/full", response_class=HTMLResponse)
+def full_pattern(request: Request, pattern_id: str):
+    """The whole pattern written out, for reading ahead or checking back.
+
+    Separate from the tracker on purpose: the tracker shows one row because
+    that is what stops you losing your place. This is the other thing a
+    knitter wants — the shape of the whole piece — and it is a different page
+    rather than a longer one.
+    """
+    user = current_user(request)
+    pattern = get_pattern(pattern_id)
+    progress = db.get_progress(user, pattern_id)
+    size = pattern.resolve_size(progress.size)
+
+    if pattern.has_sizes and size is None:
+        return templates.TemplateResponse(
+            request, "choose_size.html", {"pattern": pattern, "current": None}
+        )
+
+    _, cursor = locate(pattern, progress, size)
+    sized_sections = [
+        (section.for_size(size), index) for index, section in enumerate(pattern.sections)
+    ]
+    return templates.TemplateResponse(
+        request,
+        "full_pattern.html",
+        {
+            "pattern": pattern,
+            "size": size,
+            "sections": sized_sections,
+            # Whether to explain why rows stop being numbered. Worked out here
+            # rather than in the template, where a wrong answer is silent.
+            "has_repeats": any(section.is_endless for section, _ in sized_sections),
+            # So "you are here" can be marked without the page pretending to
+            # be a tracker. Only the section being worked gets a mark.
+            "here_section": progress.section_index,
+            "here_step": cursor.step,
+            "here_row_in_step": cursor.row_in_step,
+        },
+    )
+
+
 @app.get("/p/{pattern_id}/term/{term}", response_class=HTMLResponse)
 def explain_term(request: Request, pattern_id: str, term: str):
     """What an abbreviation means, for the toast.

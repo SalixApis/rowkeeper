@@ -41,6 +41,20 @@ SIZE_LABEL = "Size {size}"
 CHANGE_SIZE = "Change size"
 CHANGE_SIZE_WARNING = "Changing size starts the piece again from row 1."
 
+FULL_PATTERN = "Read the whole pattern"
+FULL_PATTERN_HELP = (
+    "Every row, in order. Reading only — tapping here doesn't move your place."
+)
+FULL_PATTERN_BACK = "Back to where I am"
+FULL_PATTERN_HERE = "You are here"
+FULL_REPEAT_HEADING = "Repeat these {n} rows until {until}"
+FULL_REPEAT_HEADING_ONE = "Repeat this row until {until}"
+FULL_AFTER_REPEAT = (
+    "Rows after a repeat have no number: it ends when the knitting is long "
+    "enough, so how many rows you'll have worked by then isn't knowable."
+)
+FULL_FINISH = "To finish: {finish}"
+
 FROG_MODE = "Frogging mode"
 FROG_HINT = "Turn this on to go back a row."
 GO_BACK = "Back to row {row}"
