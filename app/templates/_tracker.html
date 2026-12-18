@@ -5,7 +5,21 @@
 
 {% if instruction %}
   <p class="row-number">{{ s.CURRENT_ROW.format(row=row) }}</p>
-  <p class="instruction">{{ instruction }}</p>
+  {# Assembled from segments so known abbreviations can be tapped. Each piece
+     is still escaped by Jinja — nothing here is marked safe, because the row
+     text is a designer's prose and must never be read as markup. #}
+  <p class="instruction">
+    {%- for text, term in instruction_segments -%}
+      {%- if term -%}
+        <button type="button" class="term"
+                hx-get="/p/{{ pattern.id }}/term/{{ term|urlencode }}"
+                hx-target="#toast"
+                hx-swap="innerHTML">{{ text }}</button>
+      {%- else -%}
+        {{ text }}
+      {%- endif -%}
+    {%- endfor -%}
+  </p>
 
   {% if stitches is not none %}
     {# The designer's checkpoint, not something to do — count and compare. #}

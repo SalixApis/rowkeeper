@@ -18,6 +18,8 @@ FINISHED = "Finished"
 STITCH_COUNT = "You should have {count} stitches"
 STITCH_COUNT_ONE = "You should have 1 stitch"
 
+TERM_DISMISS = "Got it"
+
 REPEAT_ROUND = "Repetition {n}"
 FINISH_REPEAT = "That's long enough — move on"
 CONFIRM_FINISH_HEADING = "Finished repeating?"
@@ -56,6 +58,49 @@ SPEC_NOTE = (
     "`spec: {version}` — a pattern written for a different spec is refused "
     "rather than read under the wrong rules."
 )
+FIELDS_SUMMARY = "Every field you can use"
+FIELDS_HELP = (
+    "The full list. A field spelled any other way is ignored rather than "
+    "refused, so check the spelling against this if something doesn't show up."
+)
+FIELDS_REQUIRED = "Required"
+FIELDS_OPTIONAL = "Optional"
+
+FIELDS_PATTERN_HEADING = "On the pattern"
+#: (name, required, what it is). Kept beside the rest of the copy; a test
+#: checks these names against docs/PATTERN-SPEC.md so the two cannot drift.
+FIELDS_PATTERN = (
+    ("id", True, "Lowercase letters, numbers and hyphens. Becomes the filename and the URL."),
+    ("name", True, "What the knitter sees in the pattern list."),
+    ("sections", True, "The pieces, in the order they're worked. At least one."),
+    ("spec", False, "Which pattern spec the file is written for."),
+    ("sizes", False, "List of size names. Leave out for a one-size pattern."),
+    ("designer", False, "Who wrote it."),
+    ("source", False, "Where it came from. Shown as a link."),
+    ("skill_level", False, "The designer's own rating, e.g. Easy."),
+    ("measurements", False, "Finished size, as the pattern states it."),
+    ("gauge", False, "Stitches and rows to the inch, as the pattern states it."),
+    ("materials", False, "List of lines — yarn, needles, notions."),
+    ("notes", False, "List of lines shown before you start."),
+    ("glossary", False, "Abbreviations used here, mapped to what they mean. Tappable in the row."),
+)
+
+FIELDS_SECTION_HEADING = "On each section"
+FIELDS_SECTION = (
+    ("id", True, "Unique within the pattern."),
+    ("rows", True, "The steps. A list, or a mapping of size to list."),
+    ("name", False, "Shown when a pattern has more than one section. Defaults to the id."),
+    ("finish", False, "Shown when the section is done, e.g. Cast off."),
+    ("repeat", False, "The older trailing-repeat form. Prefer a repeat block inside rows."),
+)
+
+FIELDS_ROW_HEADING = "What a row can be"
+FIELDS_ROW = (
+    ("a line of text", "The instruction, written as the pattern says it."),
+    ("text + stitches", "The same, plus the count you should have after it."),
+    ("repeat: until + rows", "Rows cycled until something real is true. You decide when."),
+)
+
 EXAMPLE_SUMMARY = "What a pattern looks like"
 EXAMPLE_HELP = "A complete, valid pattern. Copy it and change the words."
 EXAMPLE_NOTE_REPEAT = (
@@ -68,6 +113,10 @@ EXAMPLE_NOTE_STITCHES = (
 )
 EXAMPLE_NOTE_SECTIONS = (
     "Each section is a piece — a brim, a sleeve, a front. Each starts at row 1."
+)
+EXAMPLE_NOTE_GLOSSARY = (
+    "`glossary` is what each abbreviation means. Those words become tappable in "
+    "the row you're on, so you can check one without losing your place."
 )
 PASTE_LABEL = "Pattern YAML"
 FILE_LABEL = "…or choose a file"

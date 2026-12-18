@@ -16,7 +16,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -122,6 +122,10 @@ class Pattern:
     sections: list[Section]
     #: Empty for a one-size pattern. Otherwise the knitter picks one.
     sizes: list[str]
+    #: Abbreviations this pattern uses, mapped to what they mean. Written by
+    #: the conversion skill; empty for a file that predates it, which renders
+    #: exactly as it always has.
+    glossary: dict[str, str] = field(default_factory=dict)
     #: Pattern spec this file was written for. See docs/PATTERN-SPEC.md.
     spec: int = SPEC_VERSION
 
@@ -204,6 +208,7 @@ def validate(data: object) -> None:
         )
 
     sizes = _validated_sizes(data.get("sizes"))
+    _validated_glossary(data.get("glossary"))
 
     sections = data["sections"]
     if not isinstance(sections, list) or not sections:
@@ -275,6 +280,38 @@ def _validated_sizes(raw: object) -> list[str]:
     if len(set(sizes)) != len(sizes):
         raise PatternError("`sizes` has a duplicate in it.")
     return sizes
+
+
+def _validated_glossary(raw: object) -> dict[str, str]:
+    """`glossary` maps an abbreviation to what it means, or is left out.
+
+    Absent is the normal case for anything written before the conversion skill
+    existed, so it is not an error — it just means no term is tappable.
+    """
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict) or not raw:
+        raise PatternError(
+            "`glossary` must be a mapping of abbreviation to meaning, e.g. "
+            "`K2tog: Knit two stitches together as one.` — or left out entirely."
+        )
+
+    out: dict[str, str] = {}
+    for key, definition in raw.items():
+        term = str(key).strip()
+        if not term:
+            raise PatternError("`glossary` has an entry with no abbreviation.")
+        if not isinstance(definition, str) or not definition.strip():
+            raise PatternError(
+                f"`glossary` entry `{term}` needs a meaning written out. An "
+                "abbreviation with no explanation helps nobody."
+            )
+        if term.lower() in {seen.lower() for seen in out}:
+            raise PatternError(
+                f"`glossary` defines `{term}` twice, give or take capitals."
+            )
+        out[term] = definition.strip()
+    return out
 
 
 def _validated_row(raw: object, where: str) -> Row:
@@ -408,6 +445,7 @@ def _parse(data: dict) -> Pattern:
         gauge=data.get("gauge"),
         materials=[str(m) for m in data.get("materials", [])],
         notes=[str(n) for n in data.get("notes", [])],
+        glossary=_validated_glossary(data.get("glossary")),
         sections=sections,
     )
 

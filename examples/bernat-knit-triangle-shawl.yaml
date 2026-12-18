@@ -17,6 +17,23 @@ notes:
   - Cast on 2 sts before row 1.
   - From row 11 on, keep the marker in position before the last 6 sts.
 
+# Only the abbreviations these rows actually use. Tapping one in the tracker
+# shows the meaning.
+glossary:
+  K1: Knit one stitch.
+  K2: Knit two stitches, one after the other.
+  K3: Knit three stitches, one after the other.
+  K4: Knit four stitches, one after the other.
+  Kfb: >-
+    Knit into the front of the stitch, then into the back of the same stitch
+    before sliding it off. You end up with one more stitch than you started
+    with.
+  K2tog: >-
+    Put the needle through two stitches at once and knit them as if they were
+    one. You end up with one fewer stitch than you started with.
+  sts: Stitches.
+  st: A single stitch.
+
 sections:
   - id: shawl
     name: Shawl

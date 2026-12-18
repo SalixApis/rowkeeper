@@ -34,6 +34,39 @@
   <button type="submit" class="row-complete">{{ s.SAVE_PATTERN }}</button>
 </form>
 
+{# The whole field list, so you don't have to guess or go and read the spec.
+   The names here are checked against docs/PATTERN-SPEC.md by a test. #}
+<details class="details fields">
+  <summary>{{ s.FIELDS_SUMMARY }}</summary>
+  <p class="help">{{ s.FIELDS_HELP }}</p>
+
+  {% for heading, rows in [
+       (s.FIELDS_PATTERN_HEADING, s.FIELDS_PATTERN),
+       (s.FIELDS_SECTION_HEADING, s.FIELDS_SECTION),
+     ] %}
+    <h3 class="fields-heading">{{ heading }}</h3>
+    <dl class="field-list">
+      {% for name, required, what in rows %}
+        <dt>
+          <code>{{ name }}</code>
+          <span class="field-need {% if required %}is-required{% endif %}">
+            {{ s.FIELDS_REQUIRED if required else s.FIELDS_OPTIONAL }}
+          </span>
+        </dt>
+        <dd>{{ what }}</dd>
+      {% endfor %}
+    </dl>
+  {% endfor %}
+
+  <h3 class="fields-heading">{{ s.FIELDS_ROW_HEADING }}</h3>
+  <dl class="field-list">
+    {% for shape, what in s.FIELDS_ROW %}
+      <dt><code>{{ shape }}</code></dt>
+      <dd>{{ what }}</dd>
+    {% endfor %}
+  </dl>
+</details>
+
 <details class="details example">
   <summary>{{ s.EXAMPLE_SUMMARY }}</summary>
   <p class="help">{{ s.EXAMPLE_HELP }}</p>
@@ -49,6 +82,16 @@ materials:
 
 notes:
   - Join in the round, being careful not to twist.
+
+glossary:
+  K2: Knit two stitches, one after the other.
+  P2: Purl two stitches, one after the other.
+  K8: Knit eight stitches, one after the other.
+  K2tog: >-
+    Put the needle through two stitches at once and knit them as if they
+    were one. You end up with one fewer stitch than you started with.
+  st: A single stitch.
+  sts: Stitches.
 
 sections:
   - id: brim
@@ -75,6 +118,7 @@ sections:
     <li>{{ s.EXAMPLE_NOTE_REPEAT }}</li>
     <li>{{ s.EXAMPLE_NOTE_STITCHES }}</li>
     <li>{{ s.EXAMPLE_NOTE_SECTIONS }}</li>
+    <li>{{ s.EXAMPLE_NOTE_GLOSSARY }}</li>
   </ul>
 </details>
 {% endblock %}

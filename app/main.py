@@ -15,7 +15,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import auth, db, patterns, strings
+from . import auth, db, glossary, patterns, strings
 from .patterns import Library, Pattern, PatternError
 from .steps import Cursor
 
@@ -80,13 +80,18 @@ def tracker_context(
 ) -> dict:
     sized = pattern.section(section_index).for_size(size)
     block = sized.repeat_at(cursor)
+    instruction = sized.instruction_for(cursor)
     return {
         "pattern": pattern,
         "section": sized,
         "section_index": section_index,
         "row": row,
         "size": size,
-        "instruction": sized.instruction_for(cursor),
+        "instruction": instruction,
+        # The same text split into prose and tappable terms. Only the current
+        # row gets this — the Coming up list stays plain, so there is one tap
+        # target on screen rather than a page of them.
+        "instruction_segments": glossary.segments(instruction or "", pattern.glossary),
         "stitches": sized.stitches_for(cursor),
         "upcoming": sized.walk.upcoming(cursor, row),
         "can_go_back": row > 1,
@@ -318,6 +323,29 @@ def tracker(request: Request, pattern_id: str):
     size = pattern.resolve_size(progress.size)
     _, cursor = locate(pattern, progress, size)
     return _tracker_response(request, pattern, progress, size, cursor)
+
+
+@app.get("/p/{pattern_id}/term/{term}", response_class=HTMLResponse)
+def explain_term(request: Request, pattern_id: str, term: str):
+    """What an abbreviation means, for the toast.
+
+    A term this pattern doesn't define renders nothing, which is also how the
+    toast is dismissed — the region is swapped with an empty response. Only a
+    hand-edited URL can ask for an unknown term, so there is nothing to
+    apologise for.
+    """
+    current_user(request)
+    pattern = get_pattern(pattern_id)
+    found = glossary.define(pattern.glossary, term)
+    return templates.TemplateResponse(
+        request,
+        "_toast.html",
+        {
+            "pattern": pattern,
+            "term": found[0] if found else None,
+            "definition": found[1] if found else None,
+        },
+    )
 
 
 @app.post("/p/{pattern_id}/reset")

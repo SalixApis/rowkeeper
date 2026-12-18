@@ -20,9 +20,6 @@ Every file declares the spec it was written for:
 spec: 1
 ```
 
-A file with no `spec` is treated as **version 1**, because version 1 is what
-existed before the field did.
-
 This build reads **v1 only**. Anything else is refused with an explanation
 rather than a crash or, worse, a confident misreading:
 
@@ -71,6 +68,7 @@ Both constants are in `app/patterns.py`, beside the code that checks them.
 | `sections` | **yes** | Non-empty list. |
 | `designer`, `source`, `skill_level`, `measurements`, `gauge` | no | Shown under Pattern details. `source` renders as a link. |
 | `materials`, `notes` | no | Lists of lines, shown under Pattern details. |
+| `glossary` | no | Abbreviations this pattern uses, mapped to what they mean. See below. |
 
 ### Sections
 
@@ -159,6 +157,41 @@ numbers inside a row, which is why each is written out in full.
 The knitter picks a size the first time they open the pattern. Changing it
 later restarts the piece, since row 3 of M is not row 3 of L.
 
+### Glossary
+
+A knitter who blanks on `K2tog` mid-row should not have to leave the row to
+find out what it means. `glossary` maps each abbreviation the pattern uses to a
+sentence or two of plain English:
+
+```yaml
+glossary:
+  Kfb: >-
+    Knit into the front of the stitch, then into the back of the same stitch
+    before sliding it off. You end up with one more stitch than you started
+    with.
+  K2tog: >-
+    Put the needle through two stitches at once and knit them as if they were
+    one. You end up with one fewer stitch than you started with.
+```
+
+Rowkeeper finds these terms in the current row's text and makes them tappable:
+longest key first, so `K2tog` is never read as `K2`, and never inside a longer
+word, so `st` does not light up inside `sts`. Matching ignores capitals, and
+the glossary's own spelling is what gets shown. Rows themselves stay plain
+prose — there is no markup in the row text, and none is wanted.
+
+Two rules:
+
+- **Only the terms this pattern uses.** A glossary is not a dictionary. The
+  conversion tool writes the ones that appear in the converted rows and no
+  others.
+- **Never a guess.** An abbreviation nobody can define confidently is left out
+  rather than explained wrongly — a knitter will act on what it says.
+
+Working out what an abbreviation means, and rewriting a designer's `kf&b` or
+`K1f&b` into one house spelling, is the conversion tool's job. Rowkeeper only
+looks up what a file already declares.
+
 ### The older repeat form
 
 Version 1 also accepts a single trailing repeat declared on the section, by row
@@ -200,6 +233,20 @@ materials:
 notes:
   - Cast on 2 sts before row 1.
 
+glossary:
+  K1: Knit one stitch.
+  K2: Knit two stitches, one after the other.
+  K4: Knit four stitches, one after the other.
+  Kfb: >-
+    Knit into the front of the stitch, then into the back of the same stitch
+    before sliding it off. You end up with one more stitch than you started
+    with.
+  K2tog: >-
+    Put the needle through two stitches at once and knit them as if they were
+    one. You end up with one fewer stitch than you started with.
+  st: A single stitch.
+  sts: Stitches.
+
 sections:
   - id: shawl
     name: Shawl
@@ -223,6 +270,11 @@ sections:
 The first spec. Sections of steps; a step is a row, a row with a stitch count,
 or a repeat block ending on a real-world condition; optional sizes with rows
 written out per size; the older trailing `repeat` form.
+
+**Optional `glossary` added 2026-12-17, without a version bump.** By the rule
+above, an optional field that older decoders harmlessly ignore is additive: a
+v1 file written before it simply has no tappable terms, which is how every
+pattern behaved until now.
 
 ### Known gap in v1
 

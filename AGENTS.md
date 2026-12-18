@@ -64,6 +64,14 @@ grow much past that. Push back on scope instead of absorbing it.
   app cannot observe, so only the knitter decides, and the app confirms before
   acting. Do not add row-count guesses from gauge, timers, or any other
   heuristic for leaving a repeat.
+- **Knitting knowledge lives in the conversion skill, not the app.** What
+  `K2tog` means, and that `kf&b` is the same stitch as `Kfb`, belong to
+  `.claude/skills/pattern-to-spec/` — it already has to judge what every row
+  does. It normalizes abbreviations and writes a `glossary:` into the pattern
+  file; `app/glossary.py` only finds terms a pattern already declares, and the
+  tracker makes them tappable. Do not "helpfully" move a stitch dictionary into
+  Python: it would put knitting in the row counter and make translating the
+  definitions a code change instead of a data change.
 - **Known gap: charts.** Some patterns are mostly an image, with no text for a
   given round. Needs the chart stored next to the pattern with the current row
   marked. See `notes/schema-gaps-mittens.md`.

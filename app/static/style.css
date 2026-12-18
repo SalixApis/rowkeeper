@@ -9,6 +9,9 @@
   --accent-ink: #ffffff;
   --warn: #8a4b2a;
   --line: #e2ddd5;
+  --term-underline: #9ab0a3;
+  --toast-bg: #1d2b3a;
+  --toast-ink: #f6f4f0;
   --radius: 14px;
   --tap: 64px; /* minimum comfortable thumb target */
 }
@@ -23,6 +26,9 @@
     --accent-ink: #0d1318;
     --warn: #d08a5e;
     --line: #2b343e;
+    --term-underline: #6d8a78;
+    --toast-bg: #2b343e;
+    --toast-ink: #eef2f6;
   }
 }
 
@@ -130,6 +136,51 @@ h1 { font-size: 1.3rem; margin: 0 0 1rem; }
 .checkbox input { margin-top: 0.2rem; width: 1.1rem; height: 1.1rem; }
 .checkbox small { display: block; color: var(--ink-soft); }
 
+/* The full field reference. A definition list rather than a table: tables
+   force a horizontal scroll on a phone, and this only ever has two columns
+   worth of content. */
+.fields { margin-top: 2rem; }
+
+.fields-heading {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.field-list { margin: 0; }
+
+.field-list dt {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.field-list dt code {
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.field-need {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+.field-need.is-required { color: var(--accent); }
+
+.field-list dd {
+  margin: 0.1rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
 .example { margin-top: 2rem; }
 .example pre {
   overflow-x: auto;
@@ -173,6 +224,70 @@ h1 { font-size: 1.3rem; margin: 0 0 1rem; }
   border-radius: var(--radius);
   font-size: 1.45rem;
   font-weight: 600;
+}
+
+/* A known abbreviation inside the row. The row is the thing being read, so
+   this is a hint that a word can be tapped, not a call to action — it must not
+   change the instruction's size, weight, line height or wrapping. */
+.term {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted var(--term-underline);
+  text-underline-offset: 0.2em;
+}
+
+.term:active { color: var(--accent); }
+.term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* What a tapped abbreviation means. Pinned low, but clear of Row complete —
+   that is the one thing tapped mid-row, and covering it is the failure. */
+.toast {
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  max-width: 38.5rem;
+  margin: 0 auto;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius);
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 28%);
+  animation: toast-in 140ms ease-out;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(0.5rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}
+
+.toast-term { margin: 0 0 0.2rem; font-weight: 700; font-size: 1.05rem; }
+.toast-definition { margin: 0; font-size: 0.95rem; line-height: 1.45; }
+
+/* It stays until dismissed: a definition you are still reading should not
+   vanish on a timer. */
+.toast-dismiss {
+  margin-top: 0.7rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .until { margin: 0 0 1rem; color: var(--ink-soft); font-size: 0.9rem; }

@@ -16,5 +16,8 @@
   <main>
     {% block content %}{% endblock %}
   </main>
+  {# Where a tapped abbreviation's meaning lands. Outside main so it isn't
+     boxed in by main's padding and max-width. #}
+  <div id="toast" aria-live="polite"></div>
 </body>
 </html>

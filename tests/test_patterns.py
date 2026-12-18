@@ -1,5 +1,6 @@
 """Tests for row resolution — the one piece of real logic in the app."""
 
+from app.glossary import segments
 from app.patterns import EXAMPLES_DIR, load_all
 from app.steps import RepeatBlock
 
@@ -88,3 +89,38 @@ def test_upcoming_shows_the_next_two_rows():
         (3, "Kfb. K2tog. K1."),
     ]
     assert [n for n, _ in s.walk.upcoming(at(s, 99), 99)] == [100, 101]
+
+
+def all_rows(pattern):
+    """Every row of every section, repeat blocks included."""
+    for section in pattern.sections:
+        for steps in section.steps_by_size.values():
+            for step in steps:
+                yield from (step.rows if isinstance(step, RepeatBlock) else [step])
+
+
+def test_the_example_carries_a_glossary():
+    pattern = load_all(EXAMPLES_DIR)[SHAWL]
+    assert pattern.glossary["K2tog"]
+    assert pattern.glossary["Kfb"]
+
+
+def test_the_example_explains_every_row_it_has():
+    """The conversion skill's contract: no row leaves a knitter with nothing
+    to tap. Every row of the shawl works a named stitch."""
+    pattern = load_all(EXAMPLES_DIR)[SHAWL]
+    for row in all_rows(pattern):
+        found = [key for _, key in segments(row.text, pattern.glossary) if key]
+        assert found, f"no glossary term found in {row.text!r}"
+
+
+def test_the_example_has_no_glossary_entries_it_never_uses():
+    """A glossary is for the terms this pattern uses, not a dictionary."""
+    pattern = load_all(EXAMPLES_DIR)[SHAWL]
+    used = {
+        key
+        for row in all_rows(pattern)
+        for _, key in segments(row.text, pattern.glossary)
+        if key
+    }
+    assert set(pattern.glossary) - used == set()

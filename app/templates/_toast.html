@@ -1,0 +1,16 @@
+{# What an abbreviation means. Rendered into #toast.
+
+   With no definition this is deliberately empty: swapping an empty response
+   into the region is how the toast is dismissed, so one route does both. #}
+{%- if definition -%}
+  <div class="toast" role="status">
+    <p class="toast-term">{{ term }}</p>
+    <p class="toast-definition">{{ definition }}</p>
+    {# Clears the region by asking for a term no glossary can define. Keeps
+       dismissal on the same small-HTML-swap path as every other tap. #}
+    <button type="button" class="toast-dismiss"
+            hx-get="/p/{{ pattern.id }}/term/-"
+            hx-target="#toast"
+            hx-swap="innerHTML">{{ s.TERM_DISMISS }}</button>
+  </div>
+{%- endif -%}
